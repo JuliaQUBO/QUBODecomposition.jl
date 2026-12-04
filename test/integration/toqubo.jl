@@ -135,8 +135,11 @@ end
 
 @testset "Row 18: lifted binary cubic with actual quadratization" begin
     # ToQUBO 0.7 accepts quadratic MOI input. Represent the cubic by y=x1*x2
-    # and y*x3; squaring the product identity produces a cubic penalty. The
-    # source lift and compiler-generated quadratization bits are separate.
+    # and y*x3. On ToQUBO < 0.8, squaring y == x1*x2 produces a cubic penalty
+    # requiring compiler quadratization bits; on ToQUBO >= 0.8, y == x1*x2 is
+    # recognized as a minimal Boolean AND gadget (3y - 2x1*y - 2x2*y + x1*x2)
+    # with zero extra quadratization bits.
+    has_gate_gadgets = pkgversion(ToQUBO) >= v"0.8.0"
     cubic(x)=5+2*x[1]-x[2]+x[3]-4*x[1]*x[2]*x[3]
     expected=extrema(cubic(x) for x in binary_states(3))
     @test expected==(3,8)
@@ -149,7 +152,7 @@ end
         JuMP.optimize!(m)
         call=only(f.capture.log);assert_bit_inventory(call)
         aux=[e["id"] for e in call.meta["target_variables"] if e["role"]=="quadratization"]
-        @test !isempty(aux)
+        @test has_gate_gadgets ? isempty(aux) : !isempty(aux)
         @test isempty(call.meta["slack_variables"])
         @test length(call.vars)==4+length(aux)
         rho=only(call.meta["constraint_encodings"])["penalty"]
@@ -163,8 +166,9 @@ end
         end
         @test length(envelope)==16
         for ((a,b,c,yvalue),e) in envelope
-            # Independent unquadratized source + product-identity penalty.
-            @test e≈5+2*a-b+c-4*yvalue*c+rho*(yvalue-a*b)^2
+            # Independent unquadratized source + product-identity penalty (AND gadget on >=0.8).
+            pen = has_gate_gadgets ? (3*yvalue - 2*a*yvalue - 2*b*yvalue + a*b) : (yvalue - a*b)^2
+            @test e≈5+2*a-b+c-4*yvalue*c+rho*pen
         end
         state=JuMP.value.(x)
         @test JuMP.value(y)==state[1]*state[2]
@@ -177,5 +181,44 @@ end
             @test JuMP.termination_status(m)==MOI.LOCALLY_SOLVED
             @test !call.data["separable_proof"]
         end
+    end
+
+    # Also verify compiler-generated quadratization bits on a non-gate quadratic
+    # constraint so ToQUBO >= 0.8 still exercises actual quadratization end-to-end.
+    nongate_obj(x, y) = 3 + 2*x[1] - x[2] + x[3] - 4*y*x[3]
+    nongate_feasible = [(x, y) for x in binary_states(3), y in (0, 1) if x[1]*x[2] + x[3] - y == 1]
+    nongate_expected = extrema(nongate_obj(x, y) for (x, y) in nongate_feasible)
+    for sense in (MOI.MIN_SENSE, MOI.MAX_SENSE)
+        f = compiler_fixture(; budget = 64); m = f.model
+        JuMP.@variable(m, x[1:3], Bin); JuMP.@variable(m, y, Bin)
+        JuMP.@constraint(m, x[1]*x[2] + x[3] - y == 1)
+        JuMP.@objective(m, Min, 3 + 2*x[1] - x[2] + x[3] - 4*y*x[3])
+        JuMP.set_objective_sense(m, sense)
+        JuMP.optimize!(m)
+        call = only(f.capture.log); assert_bit_inventory(call)
+        aux = [e["id"] for e in call.meta["target_variables"] if e["role"] == "quadratization"]
+        @test !isempty(aux)
+        @test isempty(call.meta["slack_variables"])
+        @test length(call.vars) == 4 + length(aux)
+        rho = only(call.meta["constraint_encodings"])["penalty"]
+        envelope = Dict{NTuple{4,Int},Float64}()
+        for bits in binary_states(length(call.vars))
+            d = decoded(call, bits)
+            key = Tuple(Int(d[JuMP.index(v).value]) for v in [x; y])
+            @test ToQUBO.project_original_state(call.meta, collect(bits)) == d
+            e = compiled_energy(call, bits)
+            envelope[key] = haskey(envelope, key) ? (sense == MOI.MIN_SENSE ? min(envelope[key], e) : max(envelope[key], e)) : e
+        end
+        @test length(envelope) == 16
+        for ((a, b, c, yvalue), e) in envelope
+            @test e ≈ nongate_obj((a, b, c), yvalue) + rho * (a*b + c - yvalue - 1)^2
+        end
+        xv = Tuple(Int(round(JuMP.value(v))) for v in x)
+        yv = Int(round(JuMP.value(y)))
+        @test xv[1]*xv[2] + xv[3] - yv == 1
+        @test ToQUBO.is_feasible(m)
+        @test ToQUBO.source_objective_value(m) == nongate_obj(xv, yv)
+        @test ToQUBO.source_objective_value(m) == nongate_expected[sense == MOI.MIN_SENSE ? 1 : 2]
+        @test JuMP.termination_status(m) == MOI.OPTIMAL
     end
 end
