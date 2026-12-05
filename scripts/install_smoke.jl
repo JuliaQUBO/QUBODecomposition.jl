@@ -21,22 +21,27 @@ for (uuid, dependency) in Pkg.dependencies()
     @assert !dependency.is_tracking_path "unexpected development override: $(dependency.name)"
 end
 @assert isfile(joinpath(root, "LICENSE")) && isfile(joinpath(root, "NOTICE"))
+# Julia 1.12+ partitions module bindings by world age; look up included sandbox
+# symbols through Base.invokelatest so loops and single-block runs work across
+# Julia 1.10 through 1.13+.
+sandbox_binding(mod::Module, names::Symbol...) =
+    foldl((obj, name) -> Base.invokelatest(getfield, obj, name), names; init=mod)
 for script in ("whole_model.jl", "serial_sweeps.jl", "process_components.jl")
     sandbox = Module(gensym(:InstalledExample))
     Base.include(sandbox, joinpath(root, "examples", script))
     if script == "process_components.jl"
-        result = Base.invokelatest(getfield(sandbox, :run_process_components))
+        result = Base.invokelatest(sandbox_binding(sandbox, :run_process_components))
         @assert result.expired_deadline_status == MOI.TIME_LIMIT
         println((; installed_process_example=result))
     else
-        optimizer = getfield(sandbox, :optimizer)
+        optimizer = sandbox_binding(sandbox, :optimizer)
         @assert QUBOTools.metadata(QUBOTools.solution(optimizer))["backend"]["version"] == expected_version
     end
 end
 # Use the installed examples' bounded offline entry points, never comparison runners.
 pruning_sandbox = Module(gensym(:InstalledPruning))
 Base.include(pruning_sandbox, joinpath(root, "examples", "separator_pruning.jl"))
-pruning = Base.invokelatest(getfield(getfield(pruning_sandbox, :SeparatorPruningExample), :run))
+pruning = Base.invokelatest(sandbox_binding(pruning_sandbox, :SeparatorPruningExample, :run))
 pruning_state = QUBOTools.state(pruning.optimizer, 1)
 @assert length(pruning_state) == 3 && all(x -> x in (0, 1), pruning_state)
 x = Dict(zip(pruning.data["labels"], pruning_state))
@@ -59,7 +64,7 @@ println((; installed_pruning_example=(state=pruning_state, energy=pruning_energy
 consensus_sandbox = Module(gensym(:InstalledConsensus))
 Base.include(consensus_sandbox, joinpath(root, "examples", "consensus", "offline.jl"))
 # run() also asserts LOCALLY_SOLVED despite its honest exact child certificates.
-consensus = Base.invokelatest(getfield(getfield(consensus_sandbox, :ConsensusExample), :run))
+consensus = Base.invokelatest(sandbox_binding(consensus_sandbox, :ConsensusExample, :run))
 @assert length(consensus.state) == 3 && all(x -> x in (-1, 1), consensus.state)
 a, b, c = consensus.state
 consensus_energy = 2 + a*b + b*c + a*c
@@ -73,7 +78,7 @@ println((; installed_consensus_example=consensus))
 # Coarse proposals use two macrovariables for four complete original variables.
 coarse_sandbox = Module(gensym(:InstalledCoarse))
 Base.include(coarse_sandbox, joinpath(root, "examples", "coarse", "offline.jl"))
-coarse_optimizer = getfield(coarse_sandbox, :optimizer)
+coarse_optimizer = sandbox_binding(coarse_sandbox, :optimizer)
 coarse_state = QUBOTools.state(coarse_optimizer, 1)
 @assert length(coarse_state) == 4 && all(x -> x in (0, 1), coarse_state)
 coarse_metadata = QUBOTools.metadata(QUBOTools.solution(coarse_optimizer))
@@ -104,7 +109,7 @@ println((; installed_coarse_example=(state=coarse_state, energy=coarse_energy,
 # A biased unary restriction must preserve the better complete global incumbent.
 sample_sandbox = Module(gensym(:InstalledSampleFixing))
 Base.include(sample_sandbox, joinpath(root, "examples", "sample_fixing", "offline.jl"))
-sample_fixing = Base.invokelatest(getfield(getfield(sample_sandbox, :SampleFixingExample), :run))
+sample_fixing = Base.invokelatest(sandbox_binding(sample_sandbox, :SampleFixingExample, :run))
 sample_state = QUBOTools.state(sample_fixing.optimizer, 1)
 @assert sample_fixing.state == sample_state
 @assert length(sample_state) == 4 && all(x -> x in (0, 1), sample_state)
@@ -137,7 +142,7 @@ println((; installed_sample_fixing_example=(state=sample_state, energy=sample_en
 # independently enumerates the original five-variable objective.
 root_sandbox = Module(gensym(:InstalledRootPreprocessing))
 Base.include(root_sandbox, joinpath(root, "examples", "preprocessing.jl"))
-root_result = Base.invokelatest(getfield(getfield(root_sandbox, :RootPreprocessingExample), :run))
+root_result = Base.invokelatest(sandbox_binding(root_sandbox, :RootPreprocessingExample, :run))
 @assert root_result.status == (certified_exact ? MOI.OPTIMAL : MOI.LOCALLY_SOLVED)
 @assert root_result.off_status == MOI.INVALID_OPTION
 @assert root_result.original_variables == 5 && root_result.residual_variables == 4
