@@ -5,7 +5,7 @@ The package is registered through General, UUID
 `142f39e9-ef93-42e3-b199-458fb82151e7`. Published **0.1.0** is immutable:
 release commit `caeaa8aecbce518c01d530acbbb720da6c3b6378`, registered tree
 `b22b49894ae0021c2348c4ebd4605638298d5447`. Subsequent changes require a later
-version; this procedure uses **0.1.5** as its worked patch target. For later releases,
+version; this procedure uses **0.1.6** as its worked patch target. For later releases,
 substitute the reviewed target version and matching tag in the commands below.
 Preparation alone does not establish that target's registration, tag, stable
 manual or published release. Release-preparation PRs use Refs #1 and #3
@@ -21,7 +21,7 @@ manual or published release. Release-preparation PRs use Refs #1 and #3
    patch notes out of Unreleased without rewriting historical notes or fixtures.
 2. Review [acceptance rows 1–21](docs/src/acceptance.md), examples, CI and maintained
    limitations. Production remains QUBOTools >=0.16.2, QUBODrivers >=0.6.5 and MOI 1;
-   JuMP/ToQUBO stay in tests/examples, with ToQUBO >=0.7.1 on the 0.7 patch line.
+   JuMP/ToQUBO stay in tests/examples, with ToQUBO >=0.7.1 across the 0.7, 0.8, and 0.9 compatibility lines.
    Review the target version's [CHANGELOG.md](CHANGELOG.md) section against PRs
    merged since the previous tag. The maintained public opt-in methods remain:
    independent-component sequential/local-process executors, caller-owned absolute
@@ -31,9 +31,9 @@ manual or published release. Release-preparation PRs use Refs #1 and #3
    fixing. Pruning/consensus require 0.1.3 or later; coarse/sample fixing require
    0.1.4 or later; root preprocessing requires 0.1.5 or later. Use an exact-SHA
    candidate if the required version is unavailable in General. Default strategies
-   and prior floors are unchanged. The new normal runtime
-   dependency is QUBOPreprocessing >=0.1.0 within 0.1, and root preprocessing
-   stays off by default. This is the compatible patch after 0.1.4. The compact
+   and prior floors are unchanged. QUBOPreprocessing >=0.1.0 across 0.1 and 0.2
+   remains a normal runtime dependency, and root preprocessing
+   stays off by default. This is a compatible patch release. The compact
    certified-child adapter is a tests/examples experiment, not a production API.
    Exact local children do not certify coupled heuristic methods. Preserve each
    comparison's original revision, spent allowance and stated limitations.
@@ -68,7 +68,7 @@ manual or published release. Release-preparation PRs use Refs #1 and #3
    candidate_dir=$(mktemp -d)
    unset JULIA_PKG_SERVER
    export JULIA_DEPOT_PATH="$candidate_dir/depot"
-   export QUBODECOMPOSITION_EXPECTED_VERSION=0.1.5
+   export QUBODECOMPOSITION_EXPECTED_VERSION=0.1.6
    export QUBODECOMPOSITION_EXPECTED_REV=FULL_CANDIDATE_SHA
    julia --startup-file=no --project="$candidate_dir/project" -e '
      using Pkg
@@ -153,14 +153,12 @@ preparation does not satisfy it.
    @JuliaRegistrator register
 
    Release notes:
-   0.1.5: Add opt-in certified root strict-dominance preprocessing with registered
-   QUBOPreprocessing 0.1.0. Verify proofs/exports, restore complete original states,
-   and transfer certificates only with complete faithful residual solves. Share
-   explicit structural work and cooperative deadlines, preserve validated fallback,
-   and invalidate generations across changed inputs and compiler refinement.
-   Preprocessing remains off by default; advanced plans/executors are unsupported.
-   Heuristic children remain heuristic and source feasibility stays separate.
-   Include bounded installed capacity-splitting smoke and truthful full-cost limits.
+   0.1.6: Widen QUBOPreprocessing runtime compatibility to 0.1.0, 0.2 and widen
+   ToQUBO test/example/documentation compatibility to 0.7.1, 0.8, 0.9 (updating
+   the Row 18 gate-gadget regression fixture). Widen SHA test compatibility to
+   0.7, 1 and tighten Dependabot/CI maintenance. Runtime dependency floors,
+   default strategies, and public APIs are unchanged; certified root
+   preprocessing remains opt-in and off by default.
    ```
 
    A commit comment pins the source; avoid an issue trigger that silently follows
@@ -199,7 +197,7 @@ preparation does not satisfy it.
 
 1. Require General's `Package.toml` name/UUID/repo and `Versions.toml` target-version tree to
    match the release source. Fetch the real tag and assert
-   `git rev-parse 'v0.1.5^{commit}'` equals the full verified release commit;
+   `git rev-parse 'v0.1.6^{commit}'` equals the full verified release commit;
    an annotated tag-object SHA and a branch-valued release `targetCommitish` are
    not evidence of the tag target. Verify a non-draft/non-prerelease GitHub release
    and relevant successful workflows. Do not repair existing artifacts implicitly.
@@ -210,7 +208,7 @@ preparation does not satisfy it.
    published_dir=$(mktemp -d)
    unset QUBODECOMPOSITION_EXPECTED_REV JULIA_PKG_SERVER
    export JULIA_DEPOT_PATH="$published_dir/depot"
-   export QUBODECOMPOSITION_EXPECTED_VERSION=0.1.5
+   export QUBODECOMPOSITION_EXPECTED_VERSION=0.1.6
    julia --startup-file=no \
      --project="$published_dir/project" -e '
        using Pkg
@@ -219,7 +217,7 @@ preparation does not satisfy it.
        Pkg.add(["QUBODrivers", "QUBOTools", "MathOptInterface"])
        using QUBODecomposition
        info = Pkg.dependencies()[Base.UUID("142f39e9-ef93-42e3-b199-458fb82151e7")]
-       @assert info.version == v"0.1.5" && !info.is_tracking_repo && !info.is_tracking_path
+       @assert info.version == v"0.1.6" && !info.is_tracking_repo && !info.is_tracking_path
        include(joinpath(pkgdir(QUBODecomposition), "scripts/install_smoke.jl"))'
    ```
 
@@ -237,7 +235,7 @@ preparation does not satisfy it.
 
    ```sh
    gh workflow run documentation.yml --repo JuliaQUBO/QUBODecomposition.jl \
-     --ref main -f release_tag=v0.1.5 -f release_commit=FULL_RELEASE_COMMIT_SHA
+     --ref main -f release_tag=v0.1.6 -f release_commit=FULL_RELEASE_COMMIT_SHA
    ```
 
    This runs the reviewed main workflow with the existing main-only Pages
@@ -249,7 +247,7 @@ preparation does not satisfy it.
    remain on main. No tag event, PR artifact or environment bypass is used.
    Existing dev docs, metadata and history survive. Stable/version aliases appear
    only when a real release tree is published. Observe both append and Pages deploy.
-4. Verify served `v0.1.5/` and `stable/`, source links/canonical URLs, root/version
+4. Verify served `v0.1.6/` and `stable/`, source links/canonical URLs, root/version
    routing, search/inventory/site metadata and the retained dev channel against
    the artifact/gh-pages tree. Check actual browser navigation/search separately
    from HTML assertions. Before claiming a current release aggregate, arrange a

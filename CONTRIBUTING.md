@@ -12,8 +12,8 @@ Once the runtime is available, run `julia --project=. -e 'using Pkg; Pkg.test()'
 Runtime dependencies are QUBOTools, QUBODrivers, QUBOPreprocessing, MathOptInterface and used Julia standard libraries.
 JuMP and ToQUBO belong in test/example environments.
 
-Root preprocessing depends on registered QUBOPreprocessing 0.1.0 or later within
-0.1. Resolve it through General in runtime, test, example and docs environments;
+Root preprocessing depends on registered QUBOPreprocessing 0.1.0 or later across
+0.1 and 0.2. Resolve it through General in runtime, test, example and docs environments;
 do not restore the temporary development source pins. The lower-bound CI lane
 pins the actual published 0.1.0 floor alongside the other runtime minimums.
 Record candidate install audits and release acceptance in RELEASE.md and issue

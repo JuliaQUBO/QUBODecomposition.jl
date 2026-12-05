@@ -3,7 +3,7 @@
 See the [offline public construction examples and environment](https://github.com/JuliaQUBO/QUBODecomposition.jl/blob/main/examples/toqubo/README.md).
 ToQUBO compiles source constraints and encodings into the composite's unconstrained objective.
 Every encoded, slack and quadratization bit counts toward child capacity. The composite's
-FEASIBLE_POINT describes a complete compiled assignment. By default ToQUBO 0.7 checks decoded
+FEASIBLE_POINT describes a complete compiled assignment. By default ToQUBO >=0.7.1 checks decoded
 source constraints and reports INFEASIBLE_POINT when those constraints fail. Its
 PrimalFeasibilityCheck opt-out forwards compiled primal status without making the source feasible.
 Use `ToQUBO.violations` to inspect residuals and `ToQUBO.source_objective_value` for the decoded
