@@ -8,8 +8,9 @@ oversized components. Exact neighborhoods do not prove a coupled global optimum.
 [Installation and quick start](start.md) covers installation and a runnable
 example. Runtime minimums remain Julia 1.10, QUBOTools 0.16.2, QUBODrivers 0.6.5,
 QUBOPreprocessing 0.1.0 and MathOptInterface 1.0.0. ToQUBO integration requires
-0.7.1 on the 0.7 patch line.
-Certified root preprocessing uses the registered QUBOPreprocessing 0.1.0 dependency
+0.7.1 or later across the 0.7, 0.8, and 0.9 compatibility lines.
+Certified root preprocessing uses the registered QUBOPreprocessing dependency
+(0.1.0 or later across 0.1 and 0.2)
 and stays off by default; the [root preprocessing guide](preprocessing.md) explains
 when and how to enable it. Root preprocessing requires QUBODecomposition
 **0.1.5 or later**.

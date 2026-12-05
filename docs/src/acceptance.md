@@ -34,9 +34,9 @@ remain separate. Numerical expectations use original scalar coefficients indepen
 The local runtime suite and every default driver-conformance group run with pinned QUBOTools 0.16.2,
 QUBODrivers 0.6.5 and MOI 1.0.0 in the dependency-floor lane. Full package lanes also test direct
 JuMP (JuMP 1 needs MOI >=1.1.1). CI preserves Julia 1.10/current on Linux and current Julia on
-Windows. Existing examples and documentation links run in every lane; ToQUBO examples run in compatible lanes. An additional Julia 1.10 Linux lane explicitly resolves and pins released ToQUBO 0.7.1 in both the test and example environments, with resolved-version assertions, while normal package lanes resolve the supported 0.7 patch line from 0.7.1.
+Windows. Existing examples and documentation links run in every lane; ToQUBO examples run in compatible lanes. An additional Julia 1.10 Linux lane explicitly resolves and pins released ToQUBO 0.7.1 in both the test and example environments, with resolved-version assertions, while normal package lanes resolve the supported 0.7, 0.8, and 0.9 compatibility lines from 0.7.1.
 
-The ToQUBO test/example dependency is `0.7.1` (fixed minimum, supported 0.7 patch line), with no production dependency
+The ToQUBO test/example dependency is `0.7.1` (fixed minimum, supported 0.7, 0.8, and 0.9 compatibility lines), with no production dependency
 or upstream development override. The [runnable environment and examples](https://github.com/JuliaQUBO/QUBODecomposition.jl/blob/main/examples/toqubo/README.md)
 cover fitting and larger-than-budget public ExactSampler composition plus caller-owned outer deadlines.
 Rows 17–20 separate compiled energy from independently evaluated source objective and residuals.

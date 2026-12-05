@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+## 0.1.6 — release notes
+
+- Widen `QUBOPreprocessing` runtime compatibility to `0.1.0, 0.2`
+  ([PR #55](https://github.com/JuliaQUBO/QUBODecomposition.jl/pull/55)),
+  retaining the `0.1.0` minimum floor and keeping opt-in certified root
+  preprocessing (`preprocessing=:dominance`) off by default.
+- Widen `ToQUBO` test, example, and documentation compatibility to
+  `0.7.1, 0.8, 0.9` and update the Row 18 gate-gadget regression fixture for
+  `ToQUBO 0.8` and `0.9`
+  ([PR #58](https://github.com/JuliaQUBO/QUBODecomposition.jl/pull/58),
+  [PR #60](https://github.com/JuliaQUBO/QUBODecomposition.jl/pull/60)).
+- Widen `SHA` test compatibility to `0.7, 1`
+  ([PR #48](https://github.com/JuliaQUBO/QUBODecomposition.jl/pull/48)) and
+  tighten Dependabot / CI maintenance
+  ([PR #53](https://github.com/JuliaQUBO/QUBODecomposition.jl/pull/53),
+  [PR #54](https://github.com/JuliaQUBO/QUBODecomposition.jl/pull/54),
+  [PR #56](https://github.com/JuliaQUBO/QUBODecomposition.jl/pull/56)).
+- No public API, default strategy, or runtime dependency floor changes
+  (`QUBOTools >= 0.16.2`, `QUBODrivers >= 0.6.5`, `QUBOPreprocessing >= 0.1.0`,
+  `MathOptInterface 1`, `Julia >= 1.10`).
+
 ## 0.1.5 — release notes
 
 - Add opt-in certified root strict-dominance preprocessing with

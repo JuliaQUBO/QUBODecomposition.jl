@@ -3,7 +3,7 @@
 Root preprocessing runs certified strict dominance before decomposition. It can
 fix variables, split the remaining graph into smaller components, and restore
 complete original states after child solves. It depends on registered
-QUBOPreprocessing 0.1.0 or later within 0.1, installed automatically with this
+QUBOPreprocessing 0.1.0 or later across 0.1 and 0.2, installed automatically with this
 package. Root preprocessing requires **QUBODecomposition 0.1.5 or later**; see
 [installation](start.md). Preprocessing defaults to `:off`; opt in when its complete cost is
 useful for your workload.
