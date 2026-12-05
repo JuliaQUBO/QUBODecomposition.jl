@@ -9,7 +9,7 @@ julia --project=examples/toqubo examples/toqubo/refinement.jl
 julia --project=examples/toqubo examples/toqubo/deadline.jl
 ```
 
-The declared environment uses released ToQUBO `0.7.1` (supported 0.7 patch line), JuMP 1,
+The declared environment uses released ToQUBO `0.7.1` (supported 0.7, 0.8, and 0.9 compatibility lines), JuMP 1,
 QUBODrivers on the 0.6 line (minimum 0.6.5) and QUBOTools on the 0.16 line
 (minimum 0.16.2). The ignored local manifest records
 exact resolution; no development override for an upstream dependency is needed.

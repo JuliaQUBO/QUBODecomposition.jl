@@ -1,7 +1,7 @@
 # Construction and configuration
 
 `QUBODecomposition.Optimizer` uses Float64 coefficients. Runtime dependencies are QUBOTools 0.16.2,
-QUBODrivers 0.6.5 and MathOptInterface 1. Julia 1.10 is supported. JuMP and ToQUBO >=0.7.1 across the 0.7, 0.8, and 0.9 compatibility lines are test/example dependencies.
+QUBODrivers 0.6.5, QUBOPreprocessing 0.1.0 and MathOptInterface 1. Julia 1.10 is supported. JuMP and ToQUBO >=0.7.1 across the 0.7, 0.8, and 0.9 compatibility lines are test/example dependencies.
 `component_executor`, the component job/executor interfaces and
 `absolute_deadline_sec` require QUBODecomposition **0.1.2 or later**.
 The exact resolved test versions are recorded in PR verification evidence and CI.

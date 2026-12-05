@@ -31,8 +31,8 @@ manual or published release. Release-preparation PRs use Refs #1 and #3
    fixing. Pruning/consensus require 0.1.3 or later; coarse/sample fixing require
    0.1.4 or later; root preprocessing requires 0.1.5 or later. Use an exact-SHA
    candidate if the required version is unavailable in General. Default strategies
-   and prior floors are unchanged. The new normal runtime
-   dependency is QUBOPreprocessing >=0.1.0 across 0.1 and 0.2, and root preprocessing
+   and prior floors are unchanged. QUBOPreprocessing >=0.1.0 across 0.1 and 0.2
+   remains a normal runtime dependency, and root preprocessing
    stays off by default. This is a compatible patch release. The compact
    certified-child adapter is a tests/examples experiment, not a production API.
    Exact local children do not certify coupled heuristic methods. Preserve each
