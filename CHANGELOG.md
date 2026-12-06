@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Read sandboxed example bindings in `scripts/install_smoke.jl` through
+  `Base.invokelatest` so installed-distribution smoke checks pass cleanly under
+  Julia 1.12+ world-age binding partitioning as well as Julia 1.10.
+
 ## 0.1.6 — release notes
 
 - Widen `QUBOPreprocessing` runtime compatibility to `0.1.0, 0.2`
